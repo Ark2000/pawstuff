@@ -51,8 +51,8 @@ def put(g,n,i,let=True):
     shape,flip,r,x,y,first=answers[n][i];now=saved(g)['game']['cats'][i][0]
     # Quick taps at one spot, although the head swings away after the first.
     spot=heads(g)[i]
-    for _ in range((r-now)%4 if n>=10 and shape!='o1' else 0):tap(g,spot);g.wait_for_timeout(60)
-    if n>=10:settle(g)
+    for _ in range((r-now)%4 if shape!='o1' else 0):tap(g,spot);g.wait_for_timeout(60)
+    settle(g)
     a,b=head(shape,flip,r)[0];drag(g,i,square(g,x+a,y+b),let)
 saved=lambda g:json.loads(g.evaluate("localStorage['pawstuff.v1']"))
 inbox=lambda g:g.locator('.body.in').count()
@@ -66,14 +66,15 @@ def finish(g,n,watch=None):
 with sync_playwright() as w:
     if part=='first':
         g=start(w,None);assert g.locator('#hand').is_visible() and '拖进箱子' in g.inner_text('#note') and '第 1 关'==g.inner_text('#level');shot(g,'first')
+        a=heads(g)[0];tap(g,a);settle(g);assert heads(g)[0]!=a and g.locator('#hand').is_visible() and '拖进箱子' in g.inner_text('#note'),'turned in the first box';shot(g,'first-turned')
         put(g,0,0,False);g.wait_for_timeout(250);assert g.locator('#ghost i').count()==len(kit['shapes'][answers[0][0][0]]) and g.locator('.cat.wide').count()==1;shot(g,'first-held')
         press(g,'up');g.wait_for_timeout(90);shot(g,'first-drop');settle(g);assert inbox(g)==1 and '刚好塞满' in g.inner_text('#note')
         finish(g,0);g.wait_for_timeout(600);shot(g,'first-over');s=saved(g);assert s['taught']
         tap(g,heads(g)[1]);g.wait_for_timeout(250);assert g.locator('.cat.glad').count()==1;shot(g,'first-pet')
         g.click('#card .go');settle(g);assert '第 2 关'==g.inner_text('#level') and not g.locator('body.over').count() and inbox(g)==0;shot(g,'second')
-        tap(g,heads(g)[0]);g.wait_for_timeout(200);assert saved(g)['game']['cats'][0][0]==answers[1][0][2],'cats do not turn yet'
+        tap(g,heads(g)[0]);settle(g);r=saved(g)['game']['cats'][0][0];assert saved(g)['turned'] and r==(answers[1][0][2]+1)%4;g.reload();settle(g);assert saved(g)['game']['cats'][0][0]==r,'a turn is kept';finish(g,1)
     if part=='turn':
-        g=start(w,dict(level=10,taught=True));assert '转身' in g.inner_text('#note') and g.locator('#hand').is_visible();shot(g,'turn')
+        g=start(w,dict(level=10,taught=True));assert '转个身' in g.inner_text('#note') and g.locator('#hand').is_visible();shot(g,'turn')
         i=next(k for k,c in enumerate(answers[10]) if c[0]!='o1');a=saved(g)['game']['cats'][i][0];tap(g,heads(g)[i]);g.wait_for_timeout(100);assert not g.locator('#hand').is_visible();settle(g);assert saved(g)['turned']
         drag(g,i,(200,300,40),False);g.wait_for_timeout(200);before=g.evaluate("i=>document.querySelectorAll('.body')[i].style.transform",i)
         if finger:press(g,'down',(200,340),(320,600));press(g,'up')

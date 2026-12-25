@@ -2,6 +2,7 @@
 // the box from nothing and after cats were stuffed in at random.
 import assert from 'node:assert/strict'
 import {levels,things} from './levels.js'
+import {turns} from './ramp.js'
 import {box,squares,inside,ways,advise} from './fill.js'
 import tiles from 'pawkit/tiles.json'
 assert.equal(levels.length,70)
@@ -14,11 +15,11 @@ levels.forEach((level,n)=>{
   for(const cat of level.cats){
     const list=inside(room,squares(cat.shape,cat.flip,cat.r).map(([x,y])=>[x+cat.x,y+cat.y]))
     assert(list&&list.every(q=>!taken.has(q)),name);list.forEach(q=>taken.add(q))
-    if(!level.turn)assert.equal(cat.start,cat.r,name)
+    if(!turns(n))assert.equal(cat.start,cat.r,name)
   }
   assert.equal(taken.size,room.size,name)
   // Cats as the player finds them.
-  const cats=level.cats.map(c=>({...c,r:c.start})),all=cats.map(cat=>ways(room,cat,level.turn))
+  const cats=level.cats.map(c=>({...c,r:c.start})),all=cats.map(cat=>ways(room,cat,true))
   for(let round=0;round<6;round++){
     const put=cats.map(()=>null),order=[],free=new Set(room.squares.keys())
     if(round)for(const i of cats.keys()){

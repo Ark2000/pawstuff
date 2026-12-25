@@ -8,6 +8,7 @@ import {base} from 'pawkit/base.js'
 import tiles from 'pawkit/tiles.json'
 import long from 'pawkit/long.json'
 import {levels,things} from './levels.js'
+import {turns} from './ramp.js'
 import {box,squares,shapes,inside,ways,advise} from './fill.js'
 import {settings} from './settings.js'
 import {say} from './words.js'
@@ -300,12 +301,13 @@ function hit(x,y){
   return best||cats.find(cat=>!cat.at&&Math.max(Math.abs(x-cat.hx),Math.abs(y-cat.hy))<slot*.46)
 }
 function turn(cat,way=1){
-  if(!level.turn)return
   cat.r+=way;cat.sv=3.4
   // Keep the finger on the same part of the cat.
   if(held?.cat===cat){[held.gx,held.gy]=way>0?[-held.gy,held.gx]:[held.gy,-held.gx];follow()}
   audio.touch(pan(cat.x));buzz(6)
-  if(!save.turned){save.turned=true;persist();lesson()}
+  if(!save.turned)save.turned=true
+  if(!held)store()
+  lesson()
   wake()
 }
 function follow(){
@@ -345,7 +347,7 @@ function release(cancel){
   if(!moved){
     if(cancel)return
     if(was){out(cat);cat.sv=4;audio.erase(pan(cat.x))}
-    else if(level.turn&&cat.shape!=='o1'){last={cat,x,y,time:performance.now()};return turn(cat)}
+    else if(cat.shape!=='o1'){last={cat,x,y,time:performance.now()};return turn(cat)}
     else{cat.sv=6;audio.mew(cat.i%5,pan(cat.x));return wake()}
   }else if(spot)return drop(cat,spot)
   else{cat.sv=3;audio.erase(pan(cat.x))}
@@ -431,7 +433,7 @@ $('#redo').onclick=()=>{
 }
 $('#hint').onclick=()=>{
   if(busy||over||held)return
-  const all=cats.map(cat=>ways(room,cat,level.turn))
+  const all=cats.map(cat=>ways(room,cat,true))
   const put=cats.map((cat,i)=>{
     if(!cat.at)return null
     const on=inside(room,cat.at).sort((a,b)=>a-b).join()
@@ -456,7 +458,7 @@ function note(text,stay){
   if(!stay)hiding=setTimeout(()=>el.classList.remove('up'),2600)
 }
 // The first box explains itself: a paw drags a cat to where it fits. Later the
-// paw taps a cat when cats can be turned for the first time.
+// paw taps a cat in the first box where cats have to be turned.
 let guide
 function point(from,to){
   const hand=$('#hand')
@@ -473,11 +475,12 @@ function lesson(){
   if(!save.taught&&index===0){
     note(order.length?t('空格刚好塞满就过关，点一下箱子里的猫能拿出来','Fill every square. Tap a cat in the box to take it out'):t('把猫拖进箱子里','Drag the cats into the box'),true)
     if(order.length)return point()
-    const {home}=cat,spot=squares(cat.shape,cat.flip,home.r).map(([x,y])=>[x+home.x,y+home.y]),[a,b]=off(cat)[0]
+    // The first cat is as wide as it is long, so it fits there turned as well.
+    const {home}=cat,spot=squares(cat.shape,cat.flip,cat.r).map(([x,y])=>[x+home.x,y+home.y]),[a,b]=off(cat)[0]
     return point([cat.hx+a*unit*cat.small,cat.hy+b*unit*cat.small],mid(cat,spot).map((v,k)=>v+[a,b][k]*unit))
   }
-  if(!save.turned&&level.turn){
-    note(t('从这里起，点一下等着的猫，它就会转身','From here on, tap a waiting cat to turn it'),true)
+  if(!save.turned&&turns(index)){
+    note(t('有的猫要转个身才塞得下，点一下等着的猫试试','Some cats only fit once they turn. Tap a waiting one'),true)
     const one=cats.find(c=>!c.at&&c.shape!=='o1')||cat
     return point([one.hx,one.hy])
   }
@@ -536,8 +539,8 @@ function choose(at){
 $('#help').onclick=()=>{
   $('#volume').hidePopover()
   open(t('怎么玩？','How to play'),t(
-    '<p>把猫拖进箱子，把每一格都塞满就过关。猫都是软的，挤一挤刚刚好。</p><p>点一下箱子里的猫，它会自己跳出来。从樱花小径开始，点一下等着的猫，它会转身；拖着猫时，用另一根手指点一下也能转，电脑上按 R 或滚滚轮。</p><p>没有时间限制，也不会输。卡住了就点“帮我塞一只”，挡路的猫会先让开。</p>',
-    '<p>Drag the cats into the box until every square is full. Cats are soft, so they just about fit.</p><p>Tap a cat in the box and it hops out again. From Cherry Lane on, tap a waiting cat to turn it. While you drag one, tap with a second finger, press R or use the wheel.</p><p>There is no timer and no way to lose. When you are stuck, let the game fit a cat for you. Whoever is in the way moves out first.</p>')+'<button class="go">'+t('开始吧','Let’s play')+'</button>')
+    '<p>把猫拖进箱子，把每一格都塞满就过关。猫都是软的，挤一挤刚刚好。</p><p>点一下箱子里的猫，它会自己跳出来。点一下等着的猫，它会转身；拖着猫时，用另一根手指点一下也能转，电脑上按 R 或滚滚轮。</p><p>没有时间限制，也不会输。卡住了就点“帮我塞一只”，挡路的猫会先让开。</p>',
+    '<p>Drag the cats into the box until every square is full. Cats are soft, so they just about fit.</p><p>Tap a cat in the box and it hops out again. Tap a waiting cat to turn it. While you drag one, tap with a second finger, press R or use the wheel.</p><p>There is no timer and no way to lose. When you are stuck, let the game fit a cat for you. Whoever is in the way moves out first.</p>')+'<button class="go">'+t('开始吧','Let’s play')+'</button>')
   $('article .go').onclick=()=>modal.close()
 }
 $('#close').onclick=()=>modal.close()

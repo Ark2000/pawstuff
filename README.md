@@ -10,9 +10,9 @@ There is no way to lose: no clock, no lives and no score. Tap a cat in the box a
 
 ## Boxes
 
-Seventy boxes: ten in each landscape, from the daisy meadow to the moonlit bay, for 3 to 9 cats each. All of them can be picked from the start. In the first ten, every cat already faces the right way. After that, cats can be turned: with a tap while they wait, or while dragging with a second finger, the wheel or R.
+Seventy boxes: ten in each landscape, from the daisy meadow to the moonlit bay, for 3 to 9 cats each. All of them can be picked from the start. Cats can be turned: with a tap while they wait, or while dragging with a second finger, the wheel or R. In the first ten boxes, every cat already faces the right way.
 
-`shapes.js` holds the outlines, drawn by hand. `npm run design -- 11 20` finds the cats that fill them. It tries many sets of cats and lets a careful but forgetful player stuff each one again and again, who never takes a cat out. The share of tries that end with a full box tells how hard it is. The set closest to the goal in `ramp.js` wins: from 85 percent in the first box to 1 percent in the last. The results are in `levels.json`, one line per box. A new design changes boxes that players may have saved half finished.
+`shapes.js` holds the outlines, drawn by hand. `npm run design -- 11 20` finds the cats that fill them. It tries many sets of cats and lets a careful but forgetful player stuff each one again and again, who never takes a cat out. The share of tries that end with a full box tells how hard it is. The set closest to the goal in `ramp.js` wins: from 85 percent in the first box to 1 percent in the last. The first ten were rated without turning. The results are in `levels.json`, one line per box. A new design changes boxes that players may have saved half finished.
 
 `fill.js` holds the rules and the solver behind the helper.
 
